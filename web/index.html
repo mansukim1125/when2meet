@@ -21,7 +21,7 @@
   <main class="shell">
     <div class="page-intro">
       <h1 id="page-title">새 모임 만들기</h1>
-      <p id="page-description">후보 기간을 정하고 링크를 공유하세요.</p>
+      <p id="page-description">후보 날짜를 고르고 링크를 공유하세요.</p>
       <button type="button" class="share-button" id="share-button" hidden>링크 복사</button>
       <input id="share-fallback" class="field" aria-label="공유 링크" readonly hidden>
     </div>
@@ -36,8 +36,8 @@
           <textarea class="field" id="description" name="description" placeholder="참여자에게 전하고 싶은 내용을 적어 주세요." maxlength="300" rows="2"></textarea>
         </div>
         <div class="date-section">
-          <h2>후보 기간</h2>
-          <p class="hint" id="create-calendar-hint">달력에서 시작일을 선택해 주세요.</p>
+          <h2>후보 날짜</h2>
+          <p class="hint" id="create-calendar-hint">가능한 날짜를 하나씩 고르세요. 다시 누르면 선택이 해제됩니다.</p>
           <div class="month-bar">
             <h3 id="create-month" aria-live="polite"></h3>
             <div class="month-buttons">
@@ -53,11 +53,11 @@
       <aside class="card side-card">
         <div class="side-heading">
           <img src="./icon.svg" alt="" width="38" height="38">
-          <h2>선택한 기간</h2>
+          <h2>선택한 날짜</h2>
           <span class="counter" id="date-count" aria-live="polite">0일</span>
         </div>
-        <p class="range-summary" id="range-summary" aria-live="polite">시작일과 종료일을 선택해 주세요.</p>
-        <button type="button" class="text-button range-reset" id="reset-range" hidden>기간 초기화</button>
+        <p class="selected-dates" id="selected-dates">선택한 날짜가 없어요.</p>
+        <button type="button" class="text-button date-reset" id="reset-dates" hidden>선택 초기화</button>
         <button form="create-form" type="submit" class="primary" id="create-button" disabled>모임 만들기</button>
         <p class="form-message" id="create-message" role="alert" hidden></p>
       </aside>
