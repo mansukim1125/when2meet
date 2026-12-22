@@ -1,0 +1,26 @@
+name: Check Nalmoa API health
+
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check API and database connection
+        env:
+          API_BASE_URL: ${{ vars.NALMOA_API_BASE_URL || 'https://zdhgmzdzmhyxryrzoaqx.supabase.co/functions/v1/nalmoa' }}
+        run: |
+          response=$(curl --fail --silent --show-error \
+            --proto '=https' --connect-timeout 10 --max-time 20 \
+            -- "${API_BASE_URL%/}/api/health")
+          if ! jq -e '.ok == true' <<< "$response" >/dev/null; then
+            echo "::error::The health endpoint did not report ok=true."
+            exit 1
+          fi
+          echo "Nalmoa API and database are healthy."
