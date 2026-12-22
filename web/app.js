@@ -49,7 +49,7 @@ async function api(path, { method = 'GET', body, token } = {}) {
   return result;
 }
 
-function makeCalendar(prefix, { first, last, selectable, selected, boundary, decorate, onSelect, onMonthChange }) {
+function makeCalendar(prefix, { first, last, selectable, selected, decorate, onSelect, onMonthChange }) {
   const label = byId(`${prefix}-month`);
   const previous = byId(`${prefix}-prev`);
   const next = byId(`${prefix}-next`);
@@ -67,7 +67,6 @@ function makeCalendar(prefix, { first, last, selectable, selected, boundary, dec
       const key = button.dataset.date;
       button.disabled = locked || !selectable(key);
       button.setAttribute('aria-pressed', selected(key));
-      button.classList.toggle('range-edge', Boolean(boundary?.(key)));
       decorate?.(button, key);
     }
   }
@@ -114,76 +113,54 @@ function makeCalendar(prefix, { first, last, selectable, selected, boundary, dec
   };
 }
 
-function rangeDates(start, end) {
-  const day = new Date(start);
-  const last = new Date(end);
-  const count = (last - day) / 86_400_000 + 1;
-  if (count > 60) return [];
-  return Array.from({ length: count }, () => {
-    const key = day.toISOString().slice(0, 10);
-    day.setUTCDate(day.getUTCDate() + 1);
-    return key;
-  });
-}
-
 function initCreate() {
   const today = localKey(new Date());
   const title = byId('title');
   const description = byId('description');
   const submit = byId('create-button');
-  const reset = byId('reset-range');
-  let start;
-  let end;
-  let dates = [];
+  const reset = byId('reset-dates');
+  const summary = byId('selected-dates');
+  const candidateDateFormat = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeZone: 'UTC' });
+  const dates = new Set();
   let saving = false;
 
   const calendar = makeCalendar('create', {
     first: today,
     selectable: (key) => key >= today,
-    selected: (key) => Boolean(start && key >= start && key <= (end || start)),
-    boundary: (key) => key === start || key === end,
+    selected: (key) => dates.has(key),
     onSelect(key) {
-      if (!start || end) {
-        start = key;
-        end = undefined;
-        dates = [];
+      if (dates.has(key)) {
+        dates.delete(key);
       } else {
-        const [first, last] = [start, key].sort();
-        dates = rangeDates(first, last);
-        if (!dates.length) {
-          message('create-message', '후보 기간은 최대 60일까지 선택할 수 있어요.', true);
+        if (dates.size >= 60) {
+          message('create-message', '후보 날짜는 최대 60일까지 선택할 수 있어요.', true);
           return;
         }
-        start = first;
-        end = last;
+        dates.add(key);
       }
       message('create-message');
-      updateRange();
+      updateSelection();
     },
   });
 
   function updateSubmit() {
-    submit.disabled = saving || !title.value.trim() || !dates.length;
+    submit.disabled = saving || !title.value.trim() || !dates.size;
   }
 
-  function updateRange() {
+  function updateSelection() {
     calendar.update();
-    byId('date-count').textContent = `${dates.length}일`;
-    byId('range-summary').textContent = end
-      ? (start === end ? dateLabel(start) : `${dateLabel(start)} ~ ${dateLabel(end)}`)
-      : (start ? `시작일 · ${dateLabel(start)}` : '시작일과 종료일을 선택해 주세요.');
-    byId('create-calendar-hint').textContent = end
-      ? '다른 기간을 고르려면 새 시작일을 선택해 주세요.'
-      : (start ? '종료일을 선택해 주세요. 하루만 후보로 두려면 같은 날짜를 한 번 더 선택하세요.' : '달력에서 시작일을 선택해 주세요.');
-    reset.hidden = !start;
+    byId('date-count').textContent = `${dates.size}일`;
+    summary.textContent = dates.size
+      ? [...dates].sort().map((key) => candidateDateFormat.format(new Date(key))).join(' · ')
+      : '선택한 날짜가 없어요.';
+    reset.hidden = !dates.size;
     updateSubmit();
   }
 
   reset.addEventListener('click', () => {
-    start = end = undefined;
-    dates = [];
+    dates.clear();
     message('create-message');
-    updateRange();
+    updateSelection();
     byId('create-days').querySelector('button:not(:disabled)')?.focus();
   });
   title.addEventListener('input', updateSubmit);
@@ -198,7 +175,7 @@ function initCreate() {
     try {
       const { id } = await api('polls', {
         method: 'POST',
-        body: { title: title.value, description: description.value, dates },
+        body: { title: title.value, description: description.value, dates: [...dates].sort() },
       });
       const link = new URL(location.href);
       link.search = '';

@@ -111,10 +111,6 @@ textarea.field { resize: vertical; min-height: 65px; }
   color: white;
 }
 .days:not(.results-calendar) .day[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-dark); color: white; }
-#create-days .day[aria-pressed="true"]:not(.range-edge) {
-  background: var(--tint);
-  color: var(--accent-dark);
-}
 .side-card { padding: 22px; }
 .side-heading, .results-heading { display: flex; align-items: center; gap: 10px; }
 .side-heading img { border-radius: 11px; }
@@ -129,7 +125,7 @@ textarea.field { resize: vertical; min-height: 65px; }
   font-size: .85rem;
   font-weight: 800;
 }
-.range-summary {
+.selected-dates {
   margin-top: 16px;
   background: #f9f7ff;
   border: 1px solid #e7defa;
@@ -139,7 +135,7 @@ textarea.field { resize: vertical; min-height: 65px; }
   font-size: .925rem;
   line-height: 1.5;
 }
-.range-reset { margin-top: 10px; }
+.date-reset { margin-top: 10px; }
 .primary {
   width: 100%;
   margin-top: 17px;
